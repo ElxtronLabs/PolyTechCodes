@@ -28,6 +28,7 @@ The page is usually live within a few minutes. Later changes to `main` appear th
   "parts": ["ESP32 DevKit", "LED"],
   "wiring": [["LED", "long leg", "26"], ["LED", "short leg", "GND"]],
   "note": "A warning or tip.",
+  "steps": ["First thing to do.", "Next thing to do."],
   "try": "A challenge for students."
 }
 ```

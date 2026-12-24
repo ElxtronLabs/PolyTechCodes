@@ -4,9 +4,45 @@
     "title": "Blink",
     "group": "Basics",
     "summary": "Turns the LED on the board on and off. Run this first to check that your board, cable and upload all work.",
-    "parts": ["ESP32 DevKit (30-pin)", "USB data cable"],
-    "wiring": [["LED on the board", "LED", "2"]],
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "USB data cable"
+    ],
+    "wiring": [
+      [
+        "LED on the board",
+        "LED",
+        "2"
+      ]
+    ],
     "note": "The LED is already on the board, so there is nothing to connect. If yours has no LED on GPIO 2, connect one there through a 220 Ω resistor to GND.",
     "try": "Change both delay values to 200. Then make the LED blink twice quickly and pause."
+  },
+  {
+    "folder": "bluetooth_connect",
+    "title": "Bluetooth connect",
+    "group": "Wireless",
+    "summary": "Gives your ESP32 its own Bluetooth name and connects it to an Android phone. The LED stays on while the phone is connected.",
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "USB data cable",
+      "Android phone with the free Serial Bluetooth Terminal app"
+    ],
+    "wiring": [
+      [
+        "LED on the board",
+        "LED",
+        "2"
+      ]
+    ],
+    "note": "This works with Android phones, not iPhones, because iPhones do not support this type of Bluetooth connection. Give every board a different name so you can find yours. If the IDE says the sketch is too big, choose Tools, Partition Scheme, Huge APP and upload again.",
+    "steps": [
+      "Type a name for your board below, copy the code and upload it. The LED on the board starts blinking.",
+      "On the phone, open Settings, Bluetooth and turn it on. Pair with the name you chose.",
+      "Open Serial Bluetooth Terminal. In its menu, choose Devices and tap your board’s name.",
+      "Tap the connect icon at the top. The LED stays on and the phone shows “Hello from” your board.",
+      "Type a message and send it. The ESP32 sends it back."
+    ],
+    "try": "Make the LED turn on when the phone sends “on” and turn off when it sends “off”. If you change the name later, remove the old one from the phone’s Bluetooth settings and pair again."
   }
 ]
