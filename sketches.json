@@ -1,0 +1,12 @@
+[
+  {
+    "folder": "blink",
+    "title": "Blink",
+    "group": "Basics",
+    "summary": "Turns the LED on the board on and off. Run this first to check that your board, cable and upload all work.",
+    "parts": ["ESP32 DevKit (30-pin)", "USB data cable"],
+    "wiring": [["LED on the board", "LED", "2"]],
+    "note": "The LED is already on the board, so there is nothing to connect. If yours has no LED on GPIO 2, connect one there through a 220 Ω resistor to GND.",
+    "try": "Change both delay values to 200. Then make the LED blink twice quickly and pause."
+  }
+]

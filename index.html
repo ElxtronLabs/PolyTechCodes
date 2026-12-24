@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PolyTechCodes</title>
+<meta name="claude:search" content="ESP32 code library for a robotics class. Students pick a sketch, see which board pins it uses on a drawing of an ESP32 DevKit, read the wiring, then copy or download the code from GitHub. Teal circuit-board look. Also: sketch gallery, code sharing page.">
+<meta name="description" content="ESP32 robotics sketches for polytechnic students: wiring, code and downloads.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1d20);--ink:light-dark(#10292c,#e6f1f1);--soft:light-dark(#4b6467,#a3bcbe);--line:light-dark(#cfdedf,#26454a);--tint:light-dark(#e4f3f3,#123034);--teal:light-dark(#00656b,#7fd6da);--band:light-dark(#00656b,#063b40);--wire:#ffb27a;--btn:#d9480f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:34px}h3{font-size:21px}
+p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:6px;border:1.5px solid var(--teal);background:none;color:var(--teal);font:600 16px Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.b.go{background:var(--btn);border-color:var(--btn);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+header h1{font-size:clamp(36px,5vw,52px);margin-bottom:14px}
+header p{margin-bottom:22px;color:#e0f2f2}
+header .b:not(.go){color:#fff;border-color:#ffffff99}
+header :focus-visible{outline-color:#fff}
+#board{display:block;width:100%;height:auto}
+#board text{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600}
+figure{margin:0}
+figcaption{font-size:15px;color:#e0f2f2;text-align:center;margin-top:4px}
+@media(max-width:680px){header .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="in">
+  <div>
+    <h1>ESP32 code for our robotics sessions</h1>
+    <p>Pick a sketch, wire it up, then copy the code into the Arduino IDE. The board shows which pins the sketch uses.</p>
+    <div class="row">
+      <a class="b go" id="zip" href="#">Download all code (ZIP)</a>
+      <a class="b" id="repo" href="#">View on GitHub</a>
+    </div>
+  </div>
+  <figure>
+    <svg id="board" viewBox="0 0 580 440" role="img" aria-label="ESP32 DevKit board with the pins used by the selected sketch highlighted"></svg>
+    <figcaption id="cap"></figcaption>
+  </figure>
+</div></header>
+
+<style>
+main .in{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+#find{width:100%;height:44px;padding:0 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
+nav h3{font-size:16px;color:var(--soft);margin:14px 0 4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--tint)}
+nav a[aria-current]{background:var(--band);color:#fff}
+#sum{font-size:19px;margin:10px 0 24px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;margin-bottom:22px}
+.two h3{margin-bottom:8px}
+.two ul{margin:0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:500}td:last-child{font-weight:600;white-space:nowrap}
+#note{background:var(--tint);border-radius:6px;padding:12px 16px;margin-bottom:24px;max-width:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bar code{font:600 15px "JetBrains Mono",monospace}
+pre{margin:0;overflow-x:auto;background:light-dark(#f2f8f8,#071517);border:1px solid var(--line);border-radius:6px;padding:16px;font:14px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:2}
+pre .c{color:light-dark(#567074,#8aa5a8)}pre .k{color:light-dark(#00656b,#7fd6da);font-weight:600}pre .n{color:light-dark(#b23a06,#ffb27a)}pre .s{color:light-dark(#7a4b00,#f0d08a)}
+#next{margin-top:22px}
+#next h3{margin-bottom:6px}
+[hidden]{display:none!important}
+@media(max-width:820px){main .in{grid-template-columns:minmax(0,1fr)}
+ nav>div{display:flex;flex-wrap:wrap;gap:6px}nav h3{width:100%;margin:8px 0 0}nav a{border:1px solid var(--line)}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band"><div class="in">
+  <nav aria-label="Sketches">
+    <input id="find" type="search" placeholder="Search sketches" aria-label="Search sketches" autocomplete="off">
+    <div id="list"></div>
+  </nav>
+  <article id="top">
+    <h2 id="title">Loading sketches…</h2>
+    <p id="sum"></p>
+    <div id="body" hidden>
+      <div class="two">
+        <section><h3>You need</h3><ul id="parts"></ul></section>
+        <section><h3>Wiring</h3><div id="wires"></div></section>
+      </div>
+      <p id="note"></p>
+      <div class="bar"><code id="file"></code>
+        <div class="row">
+          <button class="b go" id="copy" type="button">Copy code</button>
+          <a class="b" id="dl">Download .ino</a>
+          <a class="b" id="src">Open on GitHub</a>
+        </div>
+      </div>
+      <pre tabindex="0" aria-label="Sketch code"><code id="code"></code></pre>
+      <section id="next"><h3>Try this next</h3><p id="try"></p></section>
+    </div>
+  </article>
+</div></main>
+
+<style>
+.how{background:var(--tint)}
+.how h2{margin-bottom:22px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.how h3{margin-bottom:6px}
+.fix{margin-top:34px;border-top:1px solid var(--line)}
+.fix div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:8px 28px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fix dt{font-weight:600}.fix dd{margin:0}
+@media(max-width:820px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how ol,.fix div{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--band);color:#e0f2f2}footer a{color:#fff}
+</style>
+<section class="band how"><div class="in">
+  <h2>Load a sketch onto your ESP32</h2>
+  <ol>
+    <li><h3>Add ESP32 support</h3><p>Only once: in the Arduino IDE, open Tools, Board, Boards Manager. Search for esp32 and install the one by Espressif Systems.</p></li>
+    <li><h3>Paste the code</h3><p>Choose File, New Sketch. Delete what is there and paste the copied code.</p></li>
+    <li><h3>Choose board and port</h3><p>Plug in the USB cable. Under Tools, choose the board ESP32 Dev Module, then the port that appeared.</p></li>
+    <li><h3>Upload</h3><p>Click the arrow button. If the IDE stays on “Connecting…”, hold the BOOT button until the upload starts.</p></li>
+  </ol>
+  <dl class="fix">
+    <div><dt>Pins take 3.3 V, not 5 V</dt><dd>A 5 V signal can damage the ESP32. Use a voltage divider on outputs such as the HC-SR04 ECHO pin.</dd></div>
+    <div><dt>GPIO 34, 35, 36 and 39 only read</dt><dd>Use them for sensors. They cannot drive an LED, motor or servo, and have no internal pull-up.</dd></div>
+    <div><dt>Upload fails with something wired to GPIO 0, 2, 12 or 15</dt><dd>These pins affect how the board starts. Unplug that wire, upload, then connect it again.</dd></div>
+    <div><dt>No port in the list</dt><dd>Try another USB cable, since some only charge. The board may also need the CP210x or CH340 driver, depending on its USB chip.</dd></div>
+    <div><dt>Serial Monitor shows strange characters</dt><dd>Set its speed to the number in the sketch’s Serial.begin line.</dd></div>
+    <div><dt>The board resets when motors start</dt><dd>Power motors from the battery through the driver, never from the ESP32. Join the grounds of the battery, driver and ESP32.</dd></div>
+  </dl>
+</div></section>
+<footer class="band"><div class="in"><p>The code on this page comes from <a id="foot" href="#">the class repository on GitHub</a>. Switch off the battery before you change any wiring.</p></div></footer>
+
+<script>
+{
+// The repository that holds this page. Change these if you move or rename it.
+const OWNER='ElxtronLabs', REPO='PolyTechCodes', BRANCH='main';
+
+const $=i=>document.getElementById(i), GH=`https://github.com/${OWNER}/${REPO}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const slug=f=>f.replace(/_/g,'-');
+const path=s=>`sketches/${encodeURIComponent(s.folder)}/${encodeURIComponent(s.folder)}.ino`;
+const preview=window.PREVIEW;            // only set in the preview copy
+let all=[], now=null, text='';
+$('zip').href=`${GH}/archive/refs/heads/${BRANCH}.zip`; $('repo').href=$('foot').href=GH;
+
+// Board drawing: 30-pin ESP32 DevKit V1 with the USB socket on the left.
+const top_=['VIN','GND','13','12','14','27','26','25','33','32','35','34','39','36','EN'];
+const bot=['3V3','GND','15','2','4','16','17','5','18','19','21','3','1','22','23'];
+const printed={39:'VN',36:'VP',16:'RX2',17:'TX2',3:'RX0',1:'TX0'};   // names printed on the board
+const alias={VN:'39',VP:'36',RX2:'16',TX2:'17',RX0:'3',TX0:'1','3.3V':'3V3','5V':'VIN'};
+const norm=p=>{p=String(p).toUpperCase().replace(/\s/g,'').replace(/^(GPIO|IO|D|G)(?=\d)/,'');return alias[p]||p};
+function board(s){
+  const use={};
+  for(const [,pin,to] of s?.wiring||[]){
+    const k=norm(to),t=k==='GND'?'ground':k==='VIN'||k==='3V3'?'power':String(pin).replace(/ \(.*/,'');
+    if(!use[k])use[k]=t; else if(!use[k].split(', ').includes(t))use[k]+=', '+t;
+  }
+  const row=(pins,y,up)=>pins.map((p,i)=>{
+    const x=118+i*28,on=up&&p==='GND'?'':use[p],ty=up?y+17:y-17,ly=up?y-62:y+62;
+    return `<circle cx="${x}" cy="${y}" r="9" fill="${on?'#ffb27a':'#d9c07a'}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#0a1a1c"/>`+
+     (on?`<path d="M${x} ${y}V${up?y-54:y+54}" stroke="#ffb27a" stroke-width="5" stroke-linecap="round"/><text transform="translate(${x+6} ${ly}) rotate(-90)" font-size="18" fill="#fff" text-anchor="${up?'start':'end'}">${esc(on)}</text>`:'')+
+     `<text transform="translate(${x+5} ${ty}) rotate(-90)" font-size="15" fill="${on?'#ffd9bd':'#e6f1f1'}" text-anchor="${up?'end':'start'}">${esc(printed[p]||p)}</text>`}).join('');
+  $('board').innerHTML=`<defs><linearGradient id="m" x2="0" y2="1"><stop stop-color="#e3e9ea"/><stop offset="1" stop-color="#93a3a6"/></linearGradient></defs>
+  <rect x="47" y="119" width="512" height="222" rx="12" fill="#002f33"/><rect x="40" y="109" width="512" height="222" rx="12" fill="#14272b" stroke="#4a6a70"/>
+  ${[[60,129],[534,129],[60,311],[534,311]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8" fill="#00656b" stroke="#d9c07a" stroke-width="2"/>`).join('')}
+  <rect x="22" y="196" width="52" height="48" rx="4" fill="url(#m)"/><path d="M22 208h52" stroke="#7d8d90"/>
+  <text x="80" y="225" font-size="14" fill="#a9c0c3">USB</text>
+  ${[['EN',190],['BOOT',234]].map(([t,y])=>`<rect x="122" y="${y}" width="24" height="16" rx="2" fill="#c9d2d3"/><circle cx="134" cy="${y+8}" r="5" fill="#26383b"/><text x="152" y="${y+13}" font-size="14" fill="#a9c0c3">${t}</text>`).join('')}
+  <circle cx="225" cy="220" r="5" fill="${use['2']?'#7ab8ff':'#4a6a70'}"/>${use['2']?'<circle cx="225" cy="220" r="14" fill="#7ab8ff" opacity=".4"/>':''}
+  <rect x="260" y="176" width="186" height="88" rx="4" fill="url(#m)"/><text x="353" y="229" font-size="26" fill="#22363a" text-anchor="middle">ESP32</text>
+  <rect x="446" y="176" width="76" height="88" fill="#0a1719"/><path d="M456 186h54v14h-42v14h42v14h-42v14h42v12h-54" fill="none" stroke="#d9c07a" stroke-width="5"/>`+
+  row(top_,127,true)+row(bot,313,false);
+  $('cap').textContent=s?(s.wiring?.length?`Pins used by ${s.title}`:`No wiring listed for ${s.title}`):'';
+}
+
+// Colour the code. Everything is escaped before it reaches the page.
+const RX=/(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(const|int|long|bool|char|void|float|double|byte|unsigned|String|if|else|for|while|switch|case|break|return|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP)\b|(#\w+)|\b(\d+(?:\.\d+)?)\b/g;
+function paint(t){let o='',i=0;for(const m of t.matchAll(RX)){o+=esc(t.slice(i,m.index))+`<span class="${m[1]?'c':m[2]?'s':m[5]?'n':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return o+esc(t.slice(i))}
+
+function list(){
+  const q=$('find').value.trim().toLowerCase(), hit=all.filter(s=>JSON.stringify([s.title,s.group,s.summary,s.parts]).toLowerCase().includes(q));
+  $('list').innerHTML=[...new Set(hit.map(s=>s.group||'Sketches'))].map(g=>`<h3>${esc(g)}</h3>`+hit.filter(s=>(s.group||'Sketches')===g).map(s=>`<a href="#${esc(slug(s.folder))}"${s===now?' aria-current="page"':''}>${esc(s.title||s.folder)}</a>`).join('')).join('')||'<p>No sketch matches that search.</p>';
+}
+
+async function show(s){
+  now=s; text=''; list(); board(s);
+  $('title').textContent=s.title||s.folder; $('sum').textContent=s.summary||''; $('body').hidden=false;
+  $('parts').innerHTML=(s.parts||[]).map(p=>`<li>${esc(p)}</li>`).join('');
+  $('wires').innerHTML=s.wiring?.length?`<table><thead><tr><th>Part</th><th>Its pin</th><th>ESP32 pin</th></tr></thead><tbody>${s.wiring.map(w=>`<tr>${w.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p>Nothing to connect except the USB cable.</p>';
+  $('note').textContent=s.note||''; $('note').hidden=!s.note;
+  $('try').textContent=s.try||''; $('next').hidden=!s.try;
+  $('file').textContent=s.folder+'.ino'; $('copy').textContent='Copy code';
+  $('src').href=`${GH}/blob/${BRANCH}/${path(s)}`;
+  $('dl').hidden=!!preview; $('dl').href=path(s); $('dl').download=s.folder+'.ino';
+  $('copy').disabled=true; $('code').textContent='Loading code…';
+  try{
+    let t=preview?.code[s.folder];
+    if(t==null){const r=await fetch(path(s),{cache:'no-cache'}); if(!r.ok)throw 0; t=await r.text()}
+    if(now!==s)return;
+    text=t; $('code').innerHTML=paint(t); $('copy').disabled=false;
+  }catch{ if(now===s)$('code').textContent=`Could not load ${decodeURIComponent(path(s))}. Check your connection, then reload the page.` }
+}
+
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}
+  catch{getSelection().selectAllChildren($('code'));$('copy').textContent='Selected: press Ctrl+C'}
+  setTimeout(()=>$('copy').textContent='Copy code',2500);
+};
+$('find').oninput=list;
+const route=()=>all.find(s=>'#'+slug(s.folder)===location.hash);
+addEventListener('hashchange',()=>{const s=route(); if(s){show(s); $('top').scrollIntoView()}});
+
+(async()=>{
+  board(null);
+  try{
+    all=preview?.list||await (await fetch('sketches.json',{cache:'no-cache'})).json();
+    show(route()||all[0]);
+  }catch(e){
+    $('title').textContent='The sketch list did not load';
+    $('sum').textContent=location.protocol==='file:'?'This page needs to be opened from its web address, not as a file on your computer.':'Reload the page. If you just edited sketches.json, check it for a missing comma or quote mark.';
+  }
+})();
+}
+</script>
+</body>
+</html>
