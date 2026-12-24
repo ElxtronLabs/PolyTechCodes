@@ -281,15 +281,17 @@ $('ms').oninput=()=>{
   tempo(); const v=$('ms').value;
   if(orig)edit(orig.replace(/delay\(\d+\)/g,`delay(${v})`).replace(/wait \d+ ms.*/,`wait ${v} ms`));
 };
+// Any sketch with a line like  const char DEVICE_NAME[] = "...";  gets the name box.
+const DEV=/(DEVICE_NAME\[\] = ")([^"]*)/;
 // Bluetooth name: letters, digits, spaces, - and _ are safe inside the code.
 $('dev').oninput=()=>{
   const n=$('dev').value.replace(/[^A-Za-z0-9 _-]/g,''); if(n!==$('dev').value)$('dev').value=n;
-  if(orig)edit(orig.replace(/(DEVICE_NAME\[\] = ")[^"]*/,(_,a)=>a+(n.trim()||'My-ESP32')));
+  if(orig)edit(orig.replace(DEV,(_,a,old)=>a+(n.trim()||old)));
 };
 
 async function show(s){
   now=s; text=''; kind=0; list(); const w0=s.wiring?.[0],p0=w0?norm(w0[2]):'26'; pick(p0,top_.includes(p0)?0:1);
-  orig=''; $('demo').hidden=s.folder!=='blink'; $('name').hidden=s.folder!=='bluetooth_connect'; $('dev').value='';
+  orig=''; $('demo').hidden=s.folder!=='blink'; $('name').hidden=true; $('dev').value='';
   $('steps').innerHTML=(s.steps||[]).map(x=>`<li>${esc(x)}</li>`).join(''); $('test').hidden=!s.steps?.length; $('ms').value=1000; tempo(); if(blob){URL.revokeObjectURL(blob);blob=''}
   $('title').textContent=s.title||s.folder; $('sum').textContent=s.summary||''; $('body').hidden=false;
   $('parts').innerHTML=(s.parts||[]).map(p=>`<li>${esc(p)}</li>`).join('');
@@ -304,7 +306,8 @@ async function show(s){
     let t=preview?.code[s.folder];
     if(t==null){const r=await fetch(path(s),{cache:'no-cache'}); if(!r.ok)throw 0; t=await r.text()}
     if(now!==s)return;
-    text=orig=t; $('code').innerHTML=paint(t); $('copy').disabled=false;
+    text=orig=t; const dn=t.match(DEV); $('name').hidden=!dn; if(dn)$('dev').placeholder=dn[2];
+    $('code').innerHTML=paint(t); $('copy').disabled=false;
   }catch{ if(now===s)$('code').textContent=`Could not load ${decodeURIComponent(path(s))}. Check your connection, then reload the page.` }
 }
 

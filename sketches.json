@@ -44,5 +44,32 @@
       "Type a message and send it. The ESP32 sends it back."
     ],
     "try": "Make the LED turn on when the phone sends “on” and turn off when it sends “off”. If you change the name later, remove the old one from the phone’s Bluetooth settings and pair again."
+  },
+  {
+    "folder": "bluetooth_keyboard",
+    "title": "Bluetooth keyboard",
+    "group": "Wireless",
+    "summary": "Turns your ESP32 into a wireless keyboard that types “Hello World” every 10 seconds. It works with Android phones, iPhones and laptops.",
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "USB data cable",
+      "Phone or laptop with Bluetooth"
+    ],
+    "wiring": [
+      [
+        "LED on the board",
+        "LED",
+        "2"
+      ]
+    ],
+    "note": "The text goes into whatever app is open, and each line ends with Enter, so open an empty note before you pair. Do not leave a chat or a password box open. Pair only with your own phone or laptop. To stop the typing, unplug the ESP32 or turn off Bluetooth.",
+    "steps": [
+      "In the Arduino IDE, open Tools, Board, Boards Manager and check that esp32 by Espressif Systems is version 3.3 or newer.",
+      "Type a name for your board below, copy the code and upload it.",
+      "On the phone or laptop, open an empty note, such as in Notes or Notepad.",
+      "Open the Bluetooth settings and pair with the name you chose. The LED on the board turns on.",
+      "Go back to the note and tap inside it. “Hello World” appears every 10 seconds."
+    ],
+    "try": "Change MESSAGE to your own name and INTERVAL to 5000. Then make it type only when you press the BOOT button, which is on GPIO 0."
   }
 ]
