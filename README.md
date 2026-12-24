@@ -35,7 +35,7 @@ The page is usually live within a few minutes. Later changes to `main` appear th
 
 Put a comma between entries, but not after the last one. In `wiring`, each row is part, its pin, ESP32 pin (a GPIO number such as `26`, or `3V3`, `VIN`, `GND`). Those pins light up on the board drawing.
 
-If a sketch has a line like `const char DEVICE_NAME[] = "My-ESP32";`, the page adds a box where students can type their own name.
+If a sketch has a line like `const char DEVICE_NAME[] = "My-ESP32";`, the page adds a box where students can type their own name (used as the Bluetooth or WiFi name).
 
 ## Link to one sketch
 

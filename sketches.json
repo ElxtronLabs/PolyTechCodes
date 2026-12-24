@@ -71,5 +71,32 @@
       "Go back to the note and tap inside it. “Hello World” appears every 10 seconds."
     ],
     "try": "Change MESSAGE to your own name and INTERVAL to 5000. Then make it type only when you press the BOOT button, which is on GPIO 0."
+  },
+  {
+    "folder": "wifi_led",
+    "title": "WiFi LED control",
+    "group": "Wireless",
+    "summary": "The ESP32 makes its own WiFi network and shows a web page with On and Off buttons that switch the LED. No router or internet is needed.",
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "USB cable or battery",
+      "Phone or laptop with WiFi"
+    ],
+    "wiring": [
+      [
+        "LED on the board",
+        "LED",
+        "2"
+      ]
+    ],
+    "note": "This is the ESP32's own network, so it has no internet. The password must be at least 8 letters. Change PASSWORD in the code to your own. The board's address is almost always 192.168.4.1.",
+    "steps": [
+      "Type a WiFi name for your board below, copy the code and upload it.",
+      "On the phone, open WiFi settings and connect to that name. The password is 'robotics' unless you changed it.",
+      "The phone may warn that this network has no internet. Stay connected to it.",
+      "Open a browser and go to 192.168.4.1",
+      "Tap Turn ON and Turn OFF. The LED on the board follows."
+    ],
+    "try": "Add a third button and address, /blink, that makes the LED blink a few times. Then show a slider that sets the brightness using analogWrite."
   }
 ]
