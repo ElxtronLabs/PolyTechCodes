@@ -40,4 +40,4 @@ Add `#` and the folder name with hyphens: https://elxtronlabs.github.io/PolyTech
 
 ## Move or rename the repository
 
-Change `OWNER` and `REPO` near the end of `index.html`, and the links in this file.
+Change `OWNER` and `REPO` at the top of the script in `index.html`, and the links in this file.

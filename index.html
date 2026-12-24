@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PolyTechCodes</title>
-<meta name="claude:search" content="ESP32 code library for a robotics class. Students pick a sketch, see which board pins it uses on a drawing of an ESP32 DevKit, read the wiring, then copy or download the code from GitHub. Teal circuit-board look. Also: sketch gallery, code sharing page.">
+<meta name="claude:search" content="ESP32 code library for a robotics class. Students tap pins on a drawing of an ESP32 DevKit to see what each can do, tune the speed of a simulated line-following robot, then pick a sketch, read the wiring and copy or download the code from GitHub. Teal circuit-board look. Also: sketch gallery, ESP32 pinout explorer, code sharing page.">
 <meta name="description" content="ESP32 robotics sketches for polytechnic students: wiring, code and downloads.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -29,39 +29,73 @@ a{color:var(--teal)}
 <body>
 
 <style>
-header{background:var(--band);color:#fff}
-header .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
-header h1{font-size:clamp(36px,5vw,52px);margin-bottom:14px}
+header{background:var(--band);color:#fff;position:relative;overflow:hidden}
+#traces{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-opacity:.09;stroke-width:3}
+#traces .p{stroke:#ffb27a;stroke-opacity:.4;stroke-dasharray:26 1400;stroke-linecap:round;animation:run 9s linear infinite}
+@keyframes run{from{stroke-dashoffset:1426}to{stroke-dashoffset:0}}
+header .in{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+header h1{font-size:clamp(38px,5vw,52px);margin-bottom:14px}
 header p{margin-bottom:22px;color:#e0f2f2}
 header .b:not(.go){color:#fff;border-color:#ffffff99}
+header .b,.lab .b{transition:transform .15s}header .b:hover,.lab .b:hover{transform:translateY(-2px)}
 header :focus-visible{outline-color:#fff}
-#board{display:block;width:100%;height:auto}
+#board{display:block;width:100%;height:auto;cursor:pointer;touch-action:pan-y;border-radius:12px}
 #board text{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600}
-figure{margin:0}
-figcaption{font-size:15px;color:#e0f2f2;text-align:center;margin-top:4px}
-@media(max-width:680px){header .in{grid-template-columns:minmax(0,1fr)}}
+#board .pin{transition:opacity .2s}
+#board .led{animation:blink calc(var(--ms,1000)*2ms) step-end infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:0}}
+#info{background:#ffffff17;border-radius:8px;padding:14px 18px;min-height:112px}
+#info b{font:700 24px "Barlow Semi Condensed",Barlow,sans-serif;display:block}
+#info p{margin:4px 0 0}
+#kinds{margin-bottom:12px}
+#kinds button{min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid #ffffff80;background:none;color:#fff;font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}
+#kinds button[aria-pressed=true]{background:#ffb27a;border-color:#ffb27a;color:#3a1500}
+@media(max-width:760px){header .in{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header class="band"><div class="in">
+<header class="band">
+  <svg id="traces" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="in">
   <div>
     <h1>ESP32 code for our robotics sessions</h1>
-    <p>Pick a sketch, wire it up, then copy the code into the Arduino IDE. The board shows which pins the sketch uses.</p>
+    <p>Tap a pin to see what it can do. Then pick a sketch, wire it up and copy the code into the Arduino IDE.</p>
     <div class="row">
-      <a class="b go" id="zip" href="#">Download all code (ZIP)</a>
+      <a class="b go" href="#sketches">See the sketches</a>
+      <a class="b" id="zip" href="#">Download all (ZIP)</a>
       <a class="b" id="repo" href="#">View on GitHub</a>
     </div>
   </div>
-  <figure>
-    <svg id="board" viewBox="0 0 580 440" role="img" aria-label="ESP32 DevKit board with the pins used by the selected sketch highlighted"></svg>
-    <figcaption id="cap"></figcaption>
-  </figure>
+  <div>
+    <svg id="board" viewBox="0 10 580 430" tabindex="0" role="application" aria-label="ESP32 DevKit pin explorer. Use the arrow keys to move between pins." aria-describedby="info"></svg>
+    <div class="row" id="kinds" role="group" aria-label="Highlight pins"></div>
+    <div id="info" aria-live="polite"></div>
+  </div>
 </div></header>
+
+<style>
+.lab{background:#e7efec;color:#10292c;padding-block:22px 26px}
+.lab h2{font-size:28px}
+.top{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+.lab label{display:flex;align-items:center;gap:12px;font-weight:600}
+input[type=range]{width:min(220px,46vw);height:44px;accent-color:var(--btn);cursor:pointer}
+.lab .b{color:#00656b;border-color:#00656b;min-width:92px;justify-content:center}
+#floor{display:block;width:100%;height:250px;touch-action:pan-y}
+#bot{cursor:grab;touch-action:none}
+#say{display:flex;flex-wrap:wrap;gap:6px 26px;max-width:none;min-height:27px}
+#say b{display:inline-block;min-width:52px}
+</style>
+<section class="band lab" aria-label="Line follower simulation"><div class="in">
+  <div class="top"><h2>How fast can it go before it loses the line?</h2>
+    <div class="row"><label for="spd">Speed <input id="spd" type="range" min="50" max="400" value="130"></label><button class="b" id="play" type="button">Pause</button></div></div>
+  <svg id="floor" role="img" aria-label="A two-sensor robot following a black line around a track"></svg>
+  <p id="say"><span>Left sensor: <b id="sl">white</b></span><span>Right sensor: <b id="sr">white</b></span><span id="act">Drive forward</span></p>
+</div></section>
 
 <style>
 main .in{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 #find{width:100%;height:44px;padding:0 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;margin-bottom:12px}
 nav h3{font-size:16px;color:var(--soft);margin:14px 0 4px}
 nav a{display:flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:500}
-nav a:hover{background:var(--tint)}
+nav a{transition:padding .15s}nav a:hover{background:var(--tint);padding-left:18px}
 nav a[aria-current]{background:var(--band);color:#fff}
 #sum{font-size:19px;margin:10px 0 24px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;margin-bottom:22px}
@@ -75,6 +109,10 @@ th{color:var(--soft);font-weight:500}td:last-child{font-weight:600;white-space:n
 .bar code{font:600 15px "JetBrains Mono",monospace}
 pre{margin:0;overflow-x:auto;background:light-dark(#f2f8f8,#071517);border:1px solid var(--line);border-radius:6px;padding:16px;font:14px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:2}
 pre .c{color:light-dark(#567074,#8aa5a8)}pre .k{color:light-dark(#00656b,#7fd6da);font-weight:600}pre .n{color:light-dark(#b23a06,#ffb27a)}pre .s{color:light-dark(#7a4b00,#f0d08a)}
+.play{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;border:1.5px solid var(--teal);border-radius:8px;padding:14px 18px;margin-bottom:24px}
+.play label{font-weight:600}.play output{font:600 16px "JetBrains Mono",monospace;min-width:7em}
+.bulb{width:40px;height:40px;border-radius:50%;background:light-dark(#cfdedf,#26454a);position:relative;flex:none}
+.bulb::after{content:"";position:absolute;inset:0;border-radius:50%;background:#4a9bff;box-shadow:0 0 22px 6px #4a9bff99;animation:blink calc(var(--ms,1000)*2ms) step-end infinite}
 #next{margin-top:22px}
 #next h3{margin-bottom:6px}
 [hidden]{display:none!important}
@@ -82,7 +120,7 @@ pre .c{color:light-dark(#567074,#8aa5a8)}pre .k{color:light-dark(#00656b,#7fd6da
  nav>div{display:flex;flex-wrap:wrap;gap:6px}nav h3{width:100%;margin:8px 0 0}nav a{border:1px solid var(--line)}}
 @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main class="band"><div class="in">
+<main class="band" id="sketches"><div class="in">
   <nav aria-label="Sketches">
     <input id="find" type="search" placeholder="Search sketches" aria-label="Search sketches" autocomplete="off">
     <div id="list"></div>
@@ -96,6 +134,7 @@ pre .c{color:light-dark(#567074,#8aa5a8)}pre .k{color:light-dark(#00656b,#7fd6da
         <section><h3>Wiring</h3><div id="wires"></div></section>
       </div>
       <p id="note"></p>
+      <div class="play" id="demo" hidden><span class="bulb" aria-hidden="true"></span><label for="ms">Blink speed</label><input id="ms" type="range" min="200" max="2000" step="100" value="1000"><output id="out" for="ms">1000 ms</output><span>The code below changes with it.</span></div>
       <div class="bar"><code id="file"></code>
         <div class="row">
           <button class="b go" id="copy" type="button">Copy code</button>
@@ -159,6 +198,32 @@ const bot=['3V3','GND','15','2','4','16','17','5','18','19','21','3','1','22','2
 const printed={39:'VN',36:'VP',16:'RX2',17:'TX2',3:'RX0',1:'TX0'};   // names printed on the board
 const alias={VN:'39',VP:'36',RX2:'16',TX2:'17',RX0:'3',TX0:'1','3.3V':'3V3','5V':'VIN'};
 const norm=p=>{p=String(p).toUpperCase().replace(/\s/g,'').replace(/^(GPIO|IO|D|G)(?=\d)/,'');return alias[p]||p};
+// What each pin can do on a classic ESP32.
+const adc1='32 33 34 35 36 39'.split(' '),adc2='2 4 12 13 14 15 25 26 27'.split(' '),only='34 35 36 39'.split(' '),boot='2 5 12 15'.split(' '),pow='VIN 3V3 GND'.split(' ');
+const drive='4 13 16 17 18 19 21 22 23 25 26 27 32 33'.split(' ');
+const extra={21:'Usual I2C data pin (SDA).',22:'Usual I2C clock pin (SCL).',18:'Usual SPI clock pin.',19:'Usual SPI MISO pin.',23:'Usual SPI MOSI pin.',5:'Usual SPI chip select pin.',16:'Serial2 receive pin.',17:'Serial2 transmit pin.',25:'Also a true analog output (DAC).',26:'Also a true analog output (DAC).',14:'Sends a short signal at startup, so a motor on it may twitch.',2:'Drives the LED on most DevKit boards.',12:'If it is held HIGH at startup, the board may not start.'};
+const kinds=[['This sketch',null],['Motors and LEDs',drive],['Analog sensors',[...adc1,...adc2]],['Read only',only],['Care at startup',boot],['Power',pow]];
+let kind=0,sel='26',row_=0;
+function tell(p){
+  if(p==='VIN')return['VIN','Takes about 5 V in. When USB is plugged in, it gives roughly 5 V for sensors and small servos.'];
+  if(p==='3V3')return['3V3','Gives 3.3 V for small sensors. Do not power motors or servos from it.'];
+  if(p==='GND')return['GND','Ground. Every part in the circuit, including the motor battery, must share it.'];
+  if(p==='EN')return['EN','Restarts the board when it is pulled to ground, like the EN button.'];
+  if(p==='1'||p==='3')return['GPIO '+p+' ('+printed[p]+')','Used by USB for uploads and the Serial Monitor. Leave it free.'];
+  const t=[];
+  if(only.includes(p))t.push('Input only: good for sensors, but it cannot drive anything.');
+  else t.push(drive.includes(p)?'Good for motors, servos, LEDs, buttons and digital sensors.':'Works for input and output.');
+  if(boot.includes(p))t.push('Affects startup, so avoid it if you have another pin free.');
+  if(adc1.includes(p))t.push('Reads analog sensors, even with Wi-Fi on.');
+  if(adc2.includes(p))t.push('Reads analog sensors, but not while Wi-Fi is on.');
+  if(extra[p])t.push(extra[p]);
+  return['GPIO '+p+(printed[p]?' ('+printed[p]+')':''),t.join(' ')];
+}
+function pick(p,rw){
+  sel=p;row_=rw;const[a,b]=tell(p),w=(now?.wiring||[]).filter(x=>norm(x[2])===p);
+  $('info').innerHTML=`<b>${esc(a)}</b><p>${esc(b)}${w.length?' <strong>In '+esc(now.title||now.folder)+': '+esc(w.map(x=>x[0]+', '+x[1]).join('; '))+'.</strong>':''}</p>`;
+  board(now);
+}
 function board(s){
   const use={};
   for(const [,pin,to] of s?.wiring||[]){
@@ -166,22 +231,34 @@ function board(s){
     if(!use[k])use[k]=t; else if(!use[k].split(', ').includes(t))use[k]+=', '+t;
   }
   const row=(pins,y,up)=>pins.map((p,i)=>{
-    const x=118+i*28,on=up&&p==='GND'?'':use[p],ty=up?y+17:y-17,ly=up?y-62:y+62;
-    return `<circle cx="${x}" cy="${y}" r="9" fill="${on?'#ffb27a':'#d9c07a'}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#0a1a1c"/>`+
+    const x=118+i*28,hit=kinds[kind][1],on=!hit&&!(up&&p==='GND')&&use[p],lit=on||hit?.includes(p),me=p===sel&&row_===(up?0:1),ty=up?y+17:y-17,ly=up?y-62:y+62;
+    return `<g class="pin" opacity="${hit&&!lit&&!me?.3:1}">${me?`<rect x="${x-13}" y="${up?113:260}" width="26" height="66" rx="7" fill="#ffffff2e" stroke="#fff" stroke-width="2"/>`:''}<circle cx="${x}" cy="${y}" r="9" fill="${lit?'#ffb27a':'#d9c07a'}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#0a1a1c"/>`+
      (on?`<path d="M${x} ${y}V${up?y-54:y+54}" stroke="#ffb27a" stroke-width="5" stroke-linecap="round"/><text transform="translate(${x+6} ${ly}) rotate(-90)" font-size="18" fill="#fff" text-anchor="${up?'start':'end'}">${esc(on)}</text>`:'')+
-     `<text transform="translate(${x+5} ${ty}) rotate(-90)" font-size="15" fill="${on?'#ffd9bd':'#e6f1f1'}" text-anchor="${up?'end':'start'}">${esc(printed[p]||p)}</text>`}).join('');
+     `<text transform="translate(${x+5} ${ty}) rotate(-90)" font-size="15" fill="${lit?'#ffd9bd':'#e6f1f1'}" text-anchor="${up?'end':'start'}">${esc(printed[p]||p)}</text></g>`}).join('');
   $('board').innerHTML=`<defs><linearGradient id="m" x2="0" y2="1"><stop stop-color="#e3e9ea"/><stop offset="1" stop-color="#93a3a6"/></linearGradient></defs>
   <rect x="47" y="119" width="512" height="222" rx="12" fill="#002f33"/><rect x="40" y="109" width="512" height="222" rx="12" fill="#14272b" stroke="#4a6a70"/>
   ${[[60,129],[534,129],[60,311],[534,311]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="8" fill="#00656b" stroke="#d9c07a" stroke-width="2"/>`).join('')}
   <rect x="22" y="196" width="52" height="48" rx="4" fill="url(#m)"/><path d="M22 208h52" stroke="#7d8d90"/>
   <text x="80" y="225" font-size="14" fill="#a9c0c3">USB</text>
   ${[['EN',190],['BOOT',234]].map(([t,y])=>`<rect x="122" y="${y}" width="24" height="16" rx="2" fill="#c9d2d3"/><circle cx="134" cy="${y+8}" r="5" fill="#26383b"/><text x="152" y="${y+13}" font-size="14" fill="#a9c0c3">${t}</text>`).join('')}
-  <circle cx="225" cy="220" r="5" fill="${use['2']?'#7ab8ff':'#4a6a70'}"/>${use['2']?'<circle cx="225" cy="220" r="14" fill="#7ab8ff" opacity=".4"/>':''}
+  <circle cx="225" cy="220" r="5" fill="${use['2']?'#7ab8ff':'#4a6a70'}"/>${use['2']?'<g class="led"><circle cx="225" cy="220" r="17" fill="#7ab8ff" opacity=".45"/><circle cx="225" cy="220" r="6" fill="#d6e9ff"/></g>':''}
   <rect x="260" y="176" width="186" height="88" rx="4" fill="url(#m)"/><text x="353" y="229" font-size="26" fill="#22363a" text-anchor="middle">ESP32</text>
   <rect x="446" y="176" width="76" height="88" fill="#0a1719"/><path d="M456 186h54v14h-42v14h42v14h-42v14h42v12h-54" fill="none" stroke="#d9c07a" stroke-width="5"/>`+
   row(top_,127,true)+row(bot,313,false);
-  $('cap').textContent=s?(s.wiring?.length?`Pins used by ${s.title}`:`No wiring listed for ${s.title}`):'';
+  $('kinds').innerHTML=kinds.map((k,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===kind}">${k[0]}</button>`).join('');
 }
+
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=+b.dataset.k;board(now);$('kinds').children[kind].focus()};
+$('board').onclick=e=>{
+  const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('board').getScreenCTM().inverse()),i=Math.max(0,Math.min(14,Math.round((q.x-118)/28))),lo=q.y>220?1:0;
+  pick([top_,bot][lo][i],lo);
+};
+$('board').onkeydown=e=>{
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key],v={ArrowUp:0,ArrowDown:1}[e.key];if(d==null&&v==null)return;
+  e.preventDefault();const lo=v??row_,i=([top_,bot][row_].indexOf(sel)+(d||0)+15)%15;pick([top_,bot][lo][i],lo);
+};
+{const L=['M-20 90H260L340 170H620L700 90H1220','M-20 480H180L300 360H520L640 480H1220','M90 -20V200L180 290V580','M1090 -20V180L980 290V400L1060 480V580','M-20 300H60L140 380H420L520 280H1220'];
+$('traces').innerHTML=L.map(d=>`<path d="${d}"/>`).join('')+L.map((d,i)=>`<path class="p" d="${d}" style="animation-delay:${-i*2.3}s;animation-duration:${8+i*1.7}s"/>`).join('')}
 
 // Colour the code. Everything is escaped before it reaches the page.
 const RX=/(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(const|int|long|bool|char|void|float|double|byte|unsigned|String|if|else|for|while|switch|case|break|return|true|false|HIGH|LOW|INPUT|OUTPUT|INPUT_PULLUP)\b|(#\w+)|\b(\d+(?:\.\d+)?)\b/g;
@@ -192,8 +269,19 @@ function list(){
   $('list').innerHTML=[...new Set(hit.map(s=>s.group||'Sketches'))].map(g=>`<h3>${esc(g)}</h3>`+hit.filter(s=>(s.group||'Sketches')===g).map(s=>`<a href="#${esc(slug(s.folder))}"${s===now?' aria-current="page"':''}>${esc(s.title||s.folder)}</a>`).join('')).join('')||'<p>No sketch matches that search.</p>';
 }
 
+// Blink speed: the slider changes the LED, the shown code and what gets copied or downloaded.
+let orig='',blob='';
+function tempo(){const v=$('ms').value;$('out').textContent=v+' ms';document.documentElement.style.setProperty('--ms',v)}
+$('ms').oninput=()=>{
+  tempo(); if(!orig)return; const v=$('ms').value;
+  text=orig.replace(/delay\(\d+\)/g,`delay(${v})`).replace(/wait \d+ ms.*/,`wait ${v} ms`);
+  $('code').innerHTML=paint(text);
+  if(blob)URL.revokeObjectURL(blob); $('dl').href=blob=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
+};
+
 async function show(s){
-  now=s; text=''; list(); board(s);
+  now=s; text=''; kind=0; list(); const w0=s.wiring?.[0],p0=w0?norm(w0[2]):'26'; pick(p0,top_.includes(p0)?0:1);
+  $('demo').hidden=s.folder!=='blink'; $('ms').value=1000; tempo(); if(blob){URL.revokeObjectURL(blob);blob=''}
   $('title').textContent=s.title||s.folder; $('sum').textContent=s.summary||''; $('body').hidden=false;
   $('parts').innerHTML=(s.parts||[]).map(p=>`<li>${esc(p)}</li>`).join('');
   $('wires').innerHTML=s.wiring?.length?`<table><thead><tr><th>Part</th><th>Its pin</th><th>ESP32 pin</th></tr></thead><tbody>${s.wiring.map(w=>`<tr>${w.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p>Nothing to connect except the USB cable.</p>';
@@ -207,7 +295,7 @@ async function show(s){
     let t=preview?.code[s.folder];
     if(t==null){const r=await fetch(path(s),{cache:'no-cache'}); if(!r.ok)throw 0; t=await r.text()}
     if(now!==s)return;
-    text=t; $('code').innerHTML=paint(t); $('copy').disabled=false;
+    text=orig=t; $('code').innerHTML=paint(t); $('copy').disabled=false;
   }catch{ if(now===s)$('code').textContent=`Could not load ${decodeURIComponent(path(s))}. Check your connection, then reload the page.` }
 }
 
@@ -221,15 +309,66 @@ const route=()=>all.find(s=>'#'+slug(s.folder)===location.hash);
 addEventListener('hashchange',()=>{const s=route(); if(s){show(s); $('top').scrollIntoView()}});
 
 (async()=>{
-  board(null);
+  pick('26',0);
   try{
     all=preview?.list||await (await fetch('sketches.json',{cache:'no-cache'})).json();
-    show(route()||all[0]);
+    const first=route(); show(first||all[0]); if(first)$('top').scrollIntoView();
   }catch(e){
     $('title').textContent='The sketch list did not load';
     $('sum').textContent=location.protocol==='file:'?'This page needs to be opened from its web address, not as a file on your computer.':'Reload the page. If you just edited sketches.json, check it for a missing comma or quote mark.';
   }
 })();
+
+// Line follower: a small simulation of a two-sensor robot. Motors take time to respond,
+// so at high speed it overshoots the line, as a real one does.
+{
+const F=$('floor'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const H=250,LINE=7,AHEAD=24,SIDE=12,LAG=.11,TURN=4.2;
+let W=0,track=[],on=!calm,seen=true,held=false,lost=0,last=0,b={x:0,y:0,a:0,v:0,w:0};
+const near=(x,y)=>{let m=1e9,k=0;for(let i=0;i<track.length;i++){const d=(track[i][0]-x)**2+(track[i][1]-y)**2;if(d<m){m=d;k=i}}return[Math.sqrt(m),k]};
+function place(k){const p=track[k],q=track[(k+3)%track.length];b={x:p[0],y:p[1],a:Math.atan2(q[1]-p[1],q[0]-p[0]),v:0,w:0}}
+function lay(){
+  const w=F.clientWidth;if(!w||w===W)return;W=w;track=[];
+  const n=700,k=W>900?6:W>560?4:2;
+  for(let i=0;i<n;i++){const t=i/n*2*Math.PI;track.push([W/2+(W/2-44)*Math.cos(t),H/2+(H/2-34)*Math.sin(t)*(.74-.26*Math.cos(k*t+(k%4?0:Math.PI)))])}
+  F.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  F.innerHTML=`<path d="M${track.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}Z" fill="none" stroke="#15201f" stroke-width="${LINE*2}" stroke-linejoin="round"/>
+  <g id="bot"><circle r="34" fill="transparent"/><g opacity=".18" transform="translate(3 5)"><rect x="-22" y="-16" width="42" height="32" rx="7"/></g>
+  <rect x="-17" y="-23" width="22" height="8" rx="3" fill="#10292c"/><rect x="-17" y="15" width="22" height="8" rx="3" fill="#10292c"/>
+  <rect x="-22" y="-16" width="42" height="32" rx="7" fill="#d9480f"/><rect x="-17" y="-9" width="22" height="18" rx="2" fill="#14272b"/><rect x="-11" y="-5" width="11" height="10" fill="#c9d2d3"/>
+  <path d="M18 -12h7M18 12h7" stroke="#10292c" stroke-width="4"/><circle id="el" cx="${AHEAD}" cy="${-SIDE}" r="5"/><circle id="er" cx="${AHEAD}" cy="${SIDE}" r="5"/></g>`;
+  place(Math.round(n*.62));draw(false,false);
+}
+function draw(l,r){
+  $('bot').setAttribute('transform',`translate(${b.x} ${b.y}) rotate(${b.a*180/Math.PI})`);
+  for(const[i,o]of[['el',l],['er',r]]){$(i).setAttribute('fill',o?'#4a9bff':'#fff');$(i).setAttribute('stroke','#10292c')}
+}
+function say(l,r,t){if($('act').textContent!==t)$('act').textContent=t;for(const[i,o]of[['sl',l],['sr',r]]){const x=o?'BLACK':'white';if($(i).textContent!==x)$(i).textContent=x}}
+const eye=s=>near(b.x+AHEAD*Math.cos(b.a)-s*Math.sin(b.a),b.y+AHEAD*Math.sin(b.a)+s*Math.cos(b.a))[0]<LINE;
+function step(dt){
+  const l=eye(-SIDE),r=eye(SIDE),S=+$('spd').value;
+  const v=l!==r?0:S,w=l&&!r?-TURN:r&&!l?TURN:0,g=1-Math.exp(-dt/LAG);
+  b.v+=(v-b.v)*g;b.w+=(w-b.w)*g;b.a+=b.w*dt;b.x+=b.v*Math.cos(b.a)*dt;b.y+=b.v*Math.sin(b.a)*dt;
+  if(near(b.x,b.y)[0]>46||b.x<8||b.y<8||b.x>W-8||b.y>H-8)lost=1.6;
+  return[l,r];
+}
+function tick(now_){
+  const dt=Math.min(.05,(now_-last)/1000);last=now_;
+  if(on&&seen&&!held&&W){
+    if(lost>0){lost-=dt;say(false,false,'Lost the line! Try a lower speed.');if(lost<=0)place(near(b.x,b.y)[1])}
+    else{let q;for(let i=0;i<4&&lost<=0;i++)q=step(dt/4);draw(...q);say(...q,q[0]===q[1]?'Drive forward':q[0]?'Turn left':'Turn right')}
+  }
+  requestAnimationFrame(tick);
+}
+const label=()=>$('play').textContent=on?'Pause':'Start';label();
+$('play').onclick=()=>{on=!on;label()};
+F.onpointerdown=e=>{if(!e.target.closest('#bot'))return;held=true;lost=0;F.setPointerCapture(e.pointerId);say(false,false,'Drop it on the line')};
+F.onpointermove=e=>{if(!held)return;const q=F.getBoundingClientRect();b.x=Math.max(20,Math.min(W-20,e.clientX-q.left));b.y=Math.max(20,Math.min(H-20,e.clientY-q.top));draw(false,false)};
+F.onpointerup=F.onpointercancel=()=>{if(!held)return;held=false;place(near(b.x,b.y)[1]);draw(false,false)};
+const ro=new ResizeObserver(lay);ro.observe(F);lay();
+const io=new IntersectionObserver(x=>{seen=x[0].isIntersecting});io.observe(F);
+requestAnimationFrame(t=>{last=t;tick(t)});
+}
 }
 </script>
 </body>
