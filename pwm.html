@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How PWM works</title>
+<meta name="claude:search" content="An interactive lesson on pulse-width modulation for an ESP32 robotics class. Students drag a duty-cycle slider and watch a live square wave, an LED dimming and a motor speeding up, then slow the pulses down to see how fast switching looks like steady brightness. Teal circuit-board look. Also: PWM explainer, analogWrite demo.">
+<meta name="description" content="Interactive explainer: how pulse-width modulation (PWM) dims an LED and sets motor speed on the ESP32.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: teal header, a live wave + LED + motor you drive with a duty slider, then plain explanation and code. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#0b1d20);--ink:light-dark(#10292c,#e6f1f1);--soft:light-dark(#4b6467,#a3bcbe);
+  --line:light-dark(#cfdedf,#26454a);--panel:light-dark(#f2f8f8,#0d2428);
+  --teal:light-dark(#00656b,#7fd6da);--band:light-dark(#00656b,#063b40);--amp:#ff9d4d;--on:#ffd43b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:30px}h3{font-size:20px}
+p{margin:0;max-width:66ch}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--amp);outline-offset:2px}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:6px;border:1.5px solid var(--teal);background:none;color:var(--teal);font:600 16px Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header p{color:#e0f2f2;margin-top:12px}
+header .b{color:#fff;border-color:#ffffff88;margin-top:22px}
+header :focus-visible{outline-color:#fff}
+.ey{font:600 15px Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#bfe6e8}
+</style>
+<header class="band"><div class="in">
+  <div class="ey">ESP32 robotics</div>
+  <h1>How pulse-width modulation works</h1>
+  <p>The ESP32 can only switch a pin fully on or fully off. Drag the duty cycle below and watch how switching fast between the two dims an LED and slows a motor.</p>
+  <a class="b" href="index.html">&larr; Back to the sketches</a>
+</div></header>
+
+<style>
+.stage{background:var(--panel)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:clamp(20px,3vw,40px);align-items:start}
+.wave{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
+#cv{display:block;width:100%;height:230px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--soft)}
+.leg b{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.out div{background:var(--panel);border-radius:8px;padding:10px 12px}
+.out span{display:block;font-size:13px;color:var(--soft)}
+.out b{font:600 26px/1.1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:600;margin:16px 0 6px}
+.val{color:var(--teal);font-family:"JetBrains Mono",monospace}
+input[type=range]{width:100%;height:44px;accent-color:var(--amp);cursor:pointer}
+.hint{font-size:14px;color:var(--soft);margin-top:2px}
+.toys{display:flex;gap:26px;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.toy{text-align:center;color:var(--soft);font-size:14px}
+.bulb{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;background:#20303322;border:2px solid var(--line)}
+.fan{width:84px;height:84px;margin:0 auto 8px;display:block}
+#play{margin-top:4px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stage"><div class="in">
+  <div class="grid">
+    <div>
+      <div class="toys">
+        <div class="toy"><div class="bulb" id="bulb"></div>LED brightness</div>
+        <div class="toy"><svg class="fan" id="fan" viewBox="0 0 100 100" aria-hidden="true"><g id="blades" fill="var(--teal)"><circle cx="50" cy="50" r="7" fill="var(--soft)"/><path d="M50 50C50 30 46 16 50 6C54 16 50 30 50 50Z"/><path d="M50 50C70 50 84 46 94 50C84 54 70 50 50 50Z"/><path d="M50 50C50 70 54 84 50 94C46 84 50 70 50 50Z"/><path d="M50 50C30 50 16 54 6 50C16 46 30 50 50 50Z"/></g></svg>Motor speed</div>
+      </div>
+      <div class="wave">
+        <canvas id="cv" aria-label="A scrolling square wave. The pin is HIGH for the duty-cycle part of each cycle and LOW for the rest. A dashed line marks the average voltage."></canvas>
+        <div class="leg">
+          <b><span class="sw" style="background:var(--teal)"></span>Pin output (on / off)</b>
+          <b><span class="sw" style="background:var(--amp)"></span>Average voltage</b>
+          <b><span class="sw" style="background:var(--on)"></span>Reading now &rarr; LED</b>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="out">
+        <div><span>Duty cycle</span><b id="oDuty">50%</b></div>
+        <div><span>analogWrite value</span><b id="oVal">128</b></div>
+        <div><span>Average voltage</span><b id="oVolt">1.65 V</b></div>
+        <div><span>On / off each cycle</span><b id="oTime">0.5 / 0.5</b></div>
+      </div>
+      <label for="duty">Duty cycle <span class="val" id="dLbl">50%</span></label>
+      <input id="duty" type="range" min="0" max="100" value="50">
+      <p class="hint">How much of each cycle the pin is on. 0% is off, 100% is full power.</p>
+      <label for="speed">Demo speed <span class="val" id="sLbl">slow</span></label>
+      <input id="speed" type="range" min="1" max="30" value="4">
+      <p class="hint">Only slows the animation so you can see the pulses. A real ESP32 switches about 1000 times a second.</p>
+      <button class="b" id="play" type="button">Pause</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.learn h2{margin-bottom:18px}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:6px}
+.pts h3{color:var(--teal);margin-bottom:6px}
+.code{margin-top:36px}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+pre{margin:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;font:14px/1.6 "JetBrains Mono",monospace;tab-size:2}
+pre .c{color:var(--soft)}pre .k{color:var(--teal);font-weight:600}pre .n{color:var(--amp)}
+@media(max-width:720px){.pts{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--band);color:#e0f2f2}footer a{color:#fff}
+</style>
+<section class="band learn"><div class="in">
+  <h2>Why switching fast looks like dimming</h2>
+  <p>PWM stands for pulse-width modulation. Instead of changing the voltage, the ESP32 keeps flipping the pin fully on and fully off. The share of each cycle that is on is called the duty cycle, and it decides the average power the pin delivers.</p>
+  <div class="pts">
+    <div><h3>Duty cycle</h3><p>On-time divided by the whole cycle. At 25% the pin is on for a quarter of each cycle, so the average is a quarter of full power.</p></div>
+    <div><h3>The value 0 to 255</h3><p>In code you write <code>analogWrite(pin, value)</code>. The value sets the duty: 0 is off, 128 is about half, 255 is full on.</p></div>
+    <div><h3>Too fast to see</h3><p>The ESP32 switches roughly 1000 times a second. Your eye blends the flashes into one steady brightness, and a motor feels only the average pull.</p></div>
+  </div>
+  <div class="code">
+    <div class="bar"><h3>Breathing LED: PWM on a real ESP32</h3><button class="b" id="copy" type="button">Copy code</button></div>
+    <pre tabindex="0" aria-label="Breathing LED code"><code id="src"></code></pre>
+    <p class="hint" style="margin-top:10px">Upload this to fade the onboard LED up and down. Changing the value is exactly what the slider above does.</p>
+  </div>
+</div></section>
+<footer class="band"><div class="in"><p>Part of the <a href="index.html">ESP32 robotics code</a> for our sessions. Try the slider, then watch the breathing LED do the same thing on your board.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CODE=`const int LED = 2;   // the LED on the board
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  // Fade up: raise the duty cycle from 0 to full.
+  for (int value = 0; value <= 255; value++) {
+    analogWrite(LED, value);   // value sets the duty cycle
+    delay(8);
+  }
+  // Fade down again.
+  for (int value = 255; value >= 0; value--) {
+    analogWrite(LED, value);
+    delay(8);
+  }
+}`;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function paint(t){
+  const RX=/(\/\/.*)|\b(const|int|void|for|if|pinMode|analogWrite|delay|OUTPUT)\b|\b(\d+)\b/g;
+  let o='',i=0;for(const m of t.matchAll(RX)){o+=esc(t.slice(i,m.index))+`<span class="${m[1]?'c':m[3]?'n':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}
+  return o+esc(t.slice(i));
+}
+$('src').innerHTML=paint(CODE);
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(CODE);$('copy').textContent='Copied'}
+  catch{getSelection().selectAllChildren($('src'));$('copy').textContent='Press Ctrl+C'}
+  setTimeout(()=>$('copy').textContent='Copy code',2200);
+};
+
+// Read theme colours for the canvas (canvas can't use CSS variables directly).
+const cv=$('cv'),ctx=cv.getContext('2d');
+let col={};
+function readColours(){
+  const s=getComputedStyle(document.body),p=getComputedStyle($('play'));
+  col.ink=s.color;
+  col.teal=p.color;                 // the button text uses --teal
+  col.amp='#ff9d4d';col.on='#ffd43b';
+  col.line=getComputedStyle($('cv')).borderTopColor;
+  col.soft=getComputedStyle(document.querySelector('.hint')).color;
+  col.fill=p.color;
+}
+
+let W=0,H=0;
+const ro=new ResizeObserver(()=>{
+  const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+});
+ro.observe(cv);
+
+let duty=0.5,demo=4,playing=true,t=0,perceived=0.5,angle=0,last=0;
+const PX_PER_PERIOD=120;            // width of one on+off cycle on screen
+
+function controls(){
+  duty=+$('duty').value/100; demo=+$('speed').value;
+  const pct=Math.round(duty*100);
+  $('dLbl').textContent=pct+'%';
+  $('oDuty').textContent=pct+'%';
+  $('oVal').textContent=Math.round(duty*255);
+  $('oVolt').textContent=(duty*3.3).toFixed(2)+' V';
+  $('oTime').textContent=(duty).toFixed(2)+' / '+(1-duty).toFixed(2);
+  $('sLbl').textContent=demo<=6?'slow':demo<=16?'medium':'fast';
+  if(!playing){perceived=duty;render()}   // keep the view live while paused
+}
+$('duty').oninput=controls;
+$('speed').oninput=controls;
+$('play').onclick=()=>{
+  playing=!playing;$('play').textContent=playing?'Pause':'Play';
+  if(playing){last=performance.now();requestAnimationFrame(loop)}
+  else{perceived=duty;render()}
+};
+
+const highAt=time=>((time*demo)%1)<duty;   // is the pin on at this moment?
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const top=24,bot=H-22,amp=bot-top,pxPerSec=PX_PER_PERIOD*demo;
+  // baseline + 3.3V line
+  ctx.strokeStyle=col.line;ctx.lineWidth=1;ctx.font='12px Barlow,sans-serif';ctx.fillStyle=col.soft;
+  ctx.beginPath();ctx.moveTo(0,bot);ctx.lineTo(W,bot);ctx.moveTo(0,top);ctx.lineTo(W,top);ctx.stroke();
+  ctx.textBaseline='alphabetic';ctx.fillText('3.3 V',6,top-8>6?top-8:12);
+  ctx.textBaseline='top';ctx.fillText('0 V',6,bot+4);
+  // square wave: time at x = t - (W-x)/pxPerSec
+  ctx.beginPath();
+  for(let x=0;x<=W;x++){
+    const tm=t-(W-x)/pxPerSec,y=highAt(tm)?top:bot;
+    if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle=col.teal;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+  // average voltage line
+  const avgY=bot-duty*amp;
+  ctx.setLineDash([7,6]);ctx.strokeStyle=col.amp;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,avgY);ctx.lineTo(W,avgY);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col.amp;ctx.textBaseline='alphabetic';
+  ctx.fillText('average '+Math.round(duty*100)+'%',W-104,avgY-6>12?avgY-6:avgY+16);
+  // "reading now" marker at the right edge, driving the LED
+  const on=highAt(t);
+  ctx.strokeStyle=col.on;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(W-1,top-6);ctx.lineTo(W-1,bot+6);ctx.stroke();
+  ctx.fillStyle=col.on;ctx.beginPath();ctx.arc(W-1,on?top:bot,5,0,7);ctx.fill();
+}
+
+function render(){
+  // LED: dark -> warm yellow by perceived brightness
+  const g=Math.round(perceived*255);
+  $('bulb').style.background=`rgb(${48+g*0.8|0},${48+g*0.72|0},${40+g*0.10|0})`;
+  $('bulb').style.boxShadow=perceived>0.02?`0 0 ${8+perceived*34}px ${perceived*10}px rgba(255,212,59,${perceived*0.85})`:'none';
+  $('bulb').style.borderColor=perceived>0.5?'#ffd43b':col.line;
+  $('blades').style.transformOrigin='50px 50px';
+  $('blades').style.transform=`rotate(${angle}rad)`;
+  draw();
+}
+
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  t+=dt;
+  // eye persistence: blend the on/off flashes toward the average
+  const target=highAt(t)?1:0;
+  perceived+=(target-perceived)*(1-Math.exp(-dt/0.11));
+  angle+=dt*duty*10;
+  render();
+  if(playing)requestAnimationFrame(loop);
+}
+
+readColours();controls();
+const mq=matchMedia('(prefers-color-scheme:dark)');mq.addEventListener('change',readColours);
+new MutationObserver(readColours).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+  playing=false;$('play').textContent='Play';perceived=duty;render();   // no motion until they press Play
+}else{
+  requestAnimationFrame(now=>{last=now;loop(now)});
+}
+}
+</script>
+</body>
+</html>
