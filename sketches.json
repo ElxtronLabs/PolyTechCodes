@@ -98,5 +98,84 @@
       "Tap Turn ON and Turn OFF. The LED on the board follows."
     ],
     "try": "Add a third button and address, /blink, that makes the LED blink a few times. Then show a slider that sets the brightness using analogWrite."
+  },
+  {
+    "folder": "digital_sensor",
+    "title": "Digital sensors (IR, LDR, PIR)",
+    "group": "Sensors",
+    "summary": "Reads any module that sends a simple on/off signal, such as an IR obstacle, LDR light or PIR motion module, and lights the LED when it is triggered.",
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "An IR, LDR or PIR module",
+      "3 jumper wires"
+    ],
+    "wiring": [
+      [
+        "Sensor module",
+        "DO",
+        "13"
+      ],
+      [
+        "Sensor module",
+        "VCC",
+        "3V3"
+      ],
+      [
+        "Sensor module",
+        "GND",
+        "GND"
+      ]
+    ],
+    "note": "All three modules work the same way: they send HIGH or LOW on their DO pin, so one sketch reads any of them. Set TRIGGERED in the code to match your module. A PIR usually needs 5V power (use VIN instead of 3V3), but its DO pin is still 3.3V-safe.",
+    "steps": [
+      "Wire the module's DO pin to GPIO 13, and power it as above.",
+      "In the code, set TRIGGERED to match your module (LOW for most IR modules, HIGH for a PIR).",
+      "Upload, then open Tools, Serial Monitor at 115200 baud.",
+      "Trigger the sensor: block the IR, cover the LDR, or wave at the PIR.",
+      "The board's LED turns on and the Serial Monitor shows Detected."
+    ],
+    "try": "Count how many times it is triggered and print the total. Then keep the LED on for 3 seconds after each trigger, like a PIR night light."
+  },
+  {
+    "folder": "oled_display",
+    "title": "OLED display (SSD1306)",
+    "group": "Displays",
+    "summary": "Shows text and a live counter on a small 128x64 I2C OLED screen. A clear way to show sensor readings without the Serial Monitor.",
+    "parts": [
+      "ESP32 DevKit (30-pin)",
+      "0.96\" SSD1306 I2C OLED (128x64)",
+      "4 jumper wires"
+    ],
+    "wiring": [
+      [
+        "OLED",
+        "SDA",
+        "21"
+      ],
+      [
+        "OLED",
+        "SCL",
+        "22"
+      ],
+      [
+        "OLED",
+        "VCC",
+        "3V3"
+      ],
+      [
+        "OLED",
+        "GND",
+        "GND"
+      ]
+    ],
+    "note": "First install two libraries from Tools, Manage Libraries: 'Adafruit SSD1306' and 'Adafruit GFX Library'. The ESP32's I2C pins are 21 (SDA) and 22 (SCL). If the screen stays black, change ADDRESS in the code from 0x3C to 0x3D, and check SDA and SCL are not swapped.",
+    "steps": [
+      "Install the Adafruit SSD1306 and Adafruit GFX libraries.",
+      "Wire the OLED as shown. It runs on 3.3V.",
+      "Upload the code. The screen shows 'ESP32 Robotics' for two seconds.",
+      "Then it shows a counter that goes up every second.",
+      "If it stays black, try ADDRESS 0x3D, and check the SDA and SCL wires."
+    ],
+    "try": "Show a sensor reading instead of the counter. Combine this with the digital sensor sketch to print Detected or Clear on the screen."
   }
 ]
